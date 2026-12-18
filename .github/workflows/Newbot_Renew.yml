@@ -5,6 +5,11 @@ on:
     - cron: "18 16 * * *"
 
   workflow_dispatch:
+    inputs:
+      export_cookies:
+        description: "Export cookies.json as artifact (manual only)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -182,7 +187,7 @@ jobs:
 
 
       - name: Run Renew Bot
-
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.export_cookies) }}
         env:
 
           BOT_GOST_PROXY: http://127.0.0.1:8080
@@ -206,3 +211,14 @@ jobs:
           path: shots/
           if-no-files-found: ignore
           retention-days: 7
+
+      # =========================
+      # 📤 手动导出 cookies (仅 workflow_dispatch 且勾选 export_cookies 时执行)
+      # =========================
+      - name: 📤 Export cookies (manual only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.export_cookies }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bh-cookies-${{ github.run_id }}
+          path: cookies.json
+          retention-days: 1
