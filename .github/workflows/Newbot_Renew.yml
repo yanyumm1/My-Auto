@@ -127,7 +127,7 @@ jobs:
           | tr -d 'v')
 
 
-          if [ -z "$VERSION" ]; then VERSION="v2.12.0"; fi
+          if [ -z "$VERSION" ]; then VERSION="2.12.0"; fi
 
           echo "📦 GOST VERSION: $VERSION"
 
