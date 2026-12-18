@@ -81,7 +81,7 @@ jobs:
           pip install \
             seleniumbase \
             requests \
-            DrissionPage \
+            DrissionPage==4.1.1.4 \
             DataRecorder \
             DownloadKit \
             FlowViewer \
@@ -192,4 +192,13 @@ jobs:
 
         run: |
 
-          xvfb-run -a python selenium_run.py
+          xvfb-run -a python -u selenium_run.py
+
+      - name: 📤 上传失败现场 (截图/诊断)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newbot-shots-${{ github.run_id }}
+          path: shots/
+          if-no-files-found: ignore
+          retention-days: 7
