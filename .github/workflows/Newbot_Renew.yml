@@ -191,6 +191,8 @@ jobs:
 
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
+          BLOCK_ADS: "0"
+
 
         run: |
 
