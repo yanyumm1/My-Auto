@@ -86,14 +86,7 @@ jobs:
 
           pip install \
             seleniumbase \
-            requests \
-            DrissionPage==4.1.1.4 \
-            DataRecorder \
-            DownloadKit \
-            FlowViewer \
-            lxml \
-            websocket-client \
-            psutil
+            requests
 
 
 
@@ -201,8 +194,6 @@ jobs:
 
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
-          BLOCK_ADS: "1"
-          BROWSER_MODE: "uc"
 
 
         run: |
