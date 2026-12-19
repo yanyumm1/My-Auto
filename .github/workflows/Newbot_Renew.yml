@@ -167,26 +167,6 @@ jobs:
 
           echo "IP: $MASKED_IP"
 
-
-
-      # 🛡️ 启动第二个 GOST (续期专用出口: CF Turnstile 对 IP 信誉敏感, 与登录出口分开)
-      - name: 🛡️ 启动 GOST (CF 出口)
-        if: ${{ env.NEWBOT_CF_PROXY != '' }}
-        env:
-          NEWBOT_CF_PROXY: ${{ secrets.NEWBOT_CF_PROXY }}
-        run: |
-          set -e
-          nohup ./gost -L http://127.0.0.1:8081 -F "$NEWBOT_CF_PROXY" > gost_cf.log 2>&1 &
-          sleep 3
-          CF_IP=$(curl -s --max-time 20 -x http://127.0.0.1:8081 https://api.ipify.org || true)
-          if [ -z "$CF_IP" ]; then
-            echo "⚠️ CF 出口不可用, 续期将回退到登录出口"
-            echo "NEWBOT_CF_PROXY_URL=" >> "$GITHUB_ENV"
-          else
-            echo "CF 出口 IP: $(echo "$CF_IP" | sed -E 's/\.[0-9]+\.[0-9]+$/\.**.**/')"
-            echo "NEWBOT_CF_PROXY_URL=http://127.0.0.1:8081" >> "$GITHUB_ENV"
-          fi
-
       - name: Discord OAuth Login
 
         env:
@@ -206,7 +186,7 @@ jobs:
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.export_cookies) }}
         env:
 
-          BOT_GOST_PROXY: ${{ env.NEWBOT_CF_PROXY_URL || 'http://127.0.0.1:8080' }}
+          BOT_GOST_PROXY: http://127.0.0.1:8080
 
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
 
