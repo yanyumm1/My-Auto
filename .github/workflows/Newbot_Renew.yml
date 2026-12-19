@@ -62,6 +62,7 @@ jobs:
             curl \
             unzip \
             xdotool \
+            x11-utils \
             libnss3 \
             libatk-bridge2.0-0 \
             libgtk-3-0 \
@@ -95,6 +96,10 @@ jobs:
             psutil
 
 
+
+      - name: Install Chrome for SeleniumBase UC
+        run: |
+          seleniumbase install chromedriver
 
       - name: Install Playwright
         run: |
@@ -196,7 +201,8 @@ jobs:
 
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
-          BLOCK_ADS: "0"
+          BLOCK_ADS: "1"
+          BROWSER_MODE: "uc"
 
 
         run: |
