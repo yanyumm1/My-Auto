@@ -171,7 +171,7 @@ jobs:
 
       # 🛡️ 启动第二个 GOST (续期专用出口: CF Turnstile 对 IP 信誉敏感, 与登录出口分开)
       - name: 🛡️ 启动 GOST (CF 出口)
-        if: ${{ secrets.NEWBOT_CF_PROXY != '' }}
+        if: ${{ env.NEWBOT_CF_PROXY != '' }}
         env:
           NEWBOT_CF_PROXY: ${{ secrets.NEWBOT_CF_PROXY }}
         run: |
