@@ -38,6 +38,19 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt -q
 
+      # 🌐 安装并配置 Cloudflare WARP CLI (WARP 出口 IP 对 Turnstile 友好, DrissionPage 直连即可过盾)
+      - name: Install and configure Cloudflare WARP
+        run: |
+          curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg | sudo gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/cloudflare-client.list
+          sudo apt-get update
+          sudo apt-get install -y cloudflare-warp
+          warp-cli --accept-tos registration new
+          warp-cli --accept-tos mode warp
+          warp-cli --accept-tos connect
+          sleep 5
+          echo "WARP 初始化完成, 出口 IP: $(curl -s --max-time 10 https://api.ipify.org)"
+
       # 🚀 执行 Katabump 批量续期
       - name: Run Katabump renew script
         working-directory: scripts
