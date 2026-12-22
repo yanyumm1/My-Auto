@@ -81,3 +81,23 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           python kataBump_renew_batch.py
+
+      # 🍪 回写登录态 cookie 到私库 (下次运行免登录、免过 CF 盾)
+      - name: Commit cookies.json back to private repo
+        if: always()
+        working-directory: scripts
+        run: |
+          git config user.name "yanyumm1"
+          git config user.email "211534056+yanyumm1@users.noreply.github.com"
+          if git diff --quiet -- cookies.json && [ -z "$(git ls-files --others --exclude-standard cookies.json)" ]; then
+            echo "ℹ️ cookies.json 无变化, 跳过提交"
+            exit 0
+          fi
+          git add cookies.json
+          if git diff --cached --quiet; then
+            echo "ℹ️ 无暂存变更, 跳过提交"
+            exit 0
+          fi
+          git commit -m "chore: update login cookies [skip ci]"
+          git push origin HEAD:main
+          echo "✅ cookies.json 已回写私库"
