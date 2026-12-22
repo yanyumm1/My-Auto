@@ -51,11 +51,31 @@ jobs:
           sleep 5
           echo "WARP 初始化完成, 出口 IP: $(curl -s --max-time 10 https://api.ipify.org)"
 
+      # 🔀 启动住宅出口兜底 (WARP 过不了盾时切这个; 实测一次过)
+      - name: Start backup residential proxy (gost 8081)
+        if: ${{ env.KATABUMP_BACKUP_PROXY != '' }}
+        env:
+          KATABUMP_BACKUP_PROXY: ${{ secrets.KATABUMP_BACKUP_PROXY }}
+        run: |
+          set -e
+          VERSION=$(curl -s https://api.github.com/repos/ginuerzh/gost/releases/latest \
+            | grep '"tag_name"' | cut -d'"' -f4 | tr -d 'v')
+          [ -z "$VERSION" ] && VERSION="2.12.0"
+          echo "📦 GOST VERSION: $VERSION"
+          wget -q "https://github.com/ginuerzh/gost/releases/download/v${VERSION}/gost_${VERSION}_linux_amd64.tar.gz"
+          tar -xzf "gost_${VERSION}_linux_amd64.tar.gz"
+          chmod +x gost
+          nohup ./gost -L http://127.0.0.1:8081 -F "$KATABUMP_BACKUP_PROXY" > gost_backup.log 2>&1 &
+          sleep 4
+          MASKED_IP=$(curl -s --max-time 15 -x http://127.0.0.1:8081 https://api.ipify.org | sed -E 's/\.[0-9]+\.[0-9]+$/\.**.**/' || true)
+          echo "✅ 住宅兜底出口: ${MASKED_IP:-不可用}"
+
       # 🚀 执行 Katabump 批量续期
       - name: Run Katabump renew script
         working-directory: scripts
         env:
           KATABUMP_BATCH: ${{ secrets.KATABUMP_BATCH }}
+          KATABUMP_BACKUP_PROXY: ${{ secrets.KATABUMP_BACKUP_PROXY }}
           HEADLESS: "true"
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
