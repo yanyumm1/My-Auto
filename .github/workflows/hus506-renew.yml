@@ -33,7 +33,7 @@ name: 🔄 Hus506 Auto Renew ①-sharp
 
 on:
   schedule:
-    - cron: '40 18 * * *'  #每2天UTC 00:07（第①份，错开避免并发）
+    - cron: '40 19 * * *'  #每2天UTC 00:07（第①份，错开避免并发）
   workflow_dispatch:
 
 permissions:
