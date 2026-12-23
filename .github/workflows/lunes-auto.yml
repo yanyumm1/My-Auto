@@ -68,9 +68,9 @@ jobs:
             git push origin HEAD:main || echo "⚠️ 回写登录态失败（不影响登录结果）"
           fi
 
-      # 📦 上传调试文件（即使失败也上传）
+      # 📦 仅在失败时上传调试文件，保留排查现场
       - name: Upload debug files
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: lunes-debug
