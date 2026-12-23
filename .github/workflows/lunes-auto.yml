@@ -47,26 +47,11 @@ jobs:
         env:
           LUNES_ACCOUNTS_BATCH: ${{ secrets.LUNES_ACCOUNTS_BATCH }}
           LUNES_PROXY: ${{ secrets.LUNES_PROXY }}
-          LUNES_STORAGE_STATE: ${{ secrets.LUNES_STORAGE_STATE }}
-          LUNES_LOGOUT: ${{ secrets.LUNES_LOGOUT }}
           HEADLESS: "true"
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           python login.py
-
-      # 💾 回写登录态（仅当 LUNES_LOGOUT=false 且 storage_state.json 有变化时）
-      - name: Commit session state
-        if: always()
-        working-directory: scripts
-        run: |
-          if [ -f storage_state.json ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add storage_state.json
-            git diff --cached --quiet || git commit -m "Update Lunes session state [skip ci]"
-            git push origin HEAD:main || echo "⚠️ 回写登录态失败（不影响登录结果）"
-          fi
 
       # 📦 仅在失败时上传调试文件，保留排查现场
       - name: Upload debug files
