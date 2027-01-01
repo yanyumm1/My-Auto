@@ -12,7 +12,8 @@ permissions:
 
 jobs:
   renew:
-    runs-on: ubuntu-latest
+    # Windows 自带交互式桌面：直接跑有头真实浏览器，不用 Xvfb / headless
+    runs-on: windows-latest
     timeout-minutes: 30
 
     steps:
@@ -30,24 +31,27 @@ jobs:
           # Camoufox / Camoucat 需要 Python >= 3.11
           python-version: "3.11"
 
-      # 📦 系统依赖 + Python 依赖（Xvfb + Camoufox Firefox 运行库）
+      # 📦 Python 依赖 + Camoufox Windows 浏览器
       - name: Install dependencies
         working-directory: scripts
+        shell: pwsh
         run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb
-          pip install --upgrade pip
+          python -m pip install --upgrade pip
           pip install -r requirements.txt -q
-          python -m playwright install-deps firefox
           python -m camoufox fetch
 
-      # 🚀 执行登录脚本
+      # 🚀 执行登录脚本（Windows 桌面有头真浏览器）
       - name: Run lunes login script
         working-directory: scripts
+        shell: pwsh
         env:
           LUNES_ACCOUNTS_BATCH: ${{ secrets.LUNES_ACCOUNTS_BATCH }}
           LUNES_PROXY: ${{ secrets.LUNES_PROXY }}
-          HEADLESS: "true"
+          # login.py 要求 HEADLESS=false 且 DISPLAY 非空才会用 headless=False 启动有头浏览器
+          HEADLESS: "false"
+          DISPLAY: ":0"
+          # 指纹与 Windows 宿主一致
+          LUNES_OS: "windows"
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
