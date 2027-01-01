@@ -52,6 +52,9 @@ jobs:
           DISPLAY: ":0"
           # 指纹与 Windows 宿主一致
           LUNES_OS: "windows"
+          # Windows 控制台默认 cp1252，脚本里有 emoji 日志，必须强制 UTF-8
+          PYTHONIOENCODING: "utf-8"
+          PYTHONUTF8: "1"
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
